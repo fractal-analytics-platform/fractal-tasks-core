@@ -25,6 +25,11 @@ jobs:
 
     steps:
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ steps.existing-pr.outputs.number == 0 }}
+        with:
+          persist-credentials: true  # Needed to make commits
+
       # Check whether the same PR already exists
       - run: |
           echo number=$(gh pr list --label "pixi" --json number --jq '.[].number' | wc -l) >> $GITHUB_OUTPUT
@@ -35,10 +40,6 @@ jobs:
       - run: echo "There is already an existing 'pixi' PR. Stop here."
         if: ${{ steps.existing-pr.outputs.number != 0 }}
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ steps.existing-pr.outputs.number == 0 }}
-        with:
-          persist-credentials: true  # Needed to make commits
 
       - uses: prefix-dev/setup-pixi@ad1da6449d9e506fd127fd67ab2d054a769f6a94 # v0.11.2
         if: ${{ steps.existing-pr.outputs.number == 0 }}
@@ -79,4 +80,3 @@ jobs:
         if: ${{ steps.existing-pr.outputs.number == 0 && steps.update-lockfile.outputs.difflines != 1 }}
         env:
           GH_TOKEN: ${{ github.token }}
-
